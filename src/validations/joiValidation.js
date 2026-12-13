@@ -126,6 +126,25 @@ const joiValidation = {
             }),
     }),
 
+    adminCreateUser: joi.object({
+        name: joi.string().min(2).max(100).required(),
+        mobile_no: joi
+            .string()
+            .pattern(CONSTANTS.REGEX_MOBILE_NO)
+            .required()
+            .messages({
+                "string.pattern.base": "Enter a valid 10-digit mobile number",
+            }),
+        pin: joi
+            .string()
+            .pattern(CONSTANTS.REGEX_PIN)
+            .required()
+            .messages({
+                "string.pattern.base": "PIN must be exactly 5 digits",
+            }),
+        max_account_limit: joi.number().integer().min(1).max(20).optional(),
+    }),
+
     createSplitPayment: joi.object({
         account_id: joi
             .number()

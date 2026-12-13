@@ -43,6 +43,27 @@ WHERE table_name IN (
 );
 ```
 
+## Admin users & roles (`002_add_user_role_and_admin_link.sql`)
+
+Adds to `user_master`:
+
+| Column | Purpose |
+|--------|---------|
+| `role_id` | FK → `role_master` (`1` = ADMIN, `2` = USER) |
+| `admin_id` | FK → `user_master.id` — set when an admin creates the user |
+
+```powershell
+psql "YOUR_DATABASE_URL_HERE" -f migrations/002_add_user_role_and_admin_link.sql
+```
+
+Promote your first admin (change mobile):
+
+```sql
+UPDATE user_master SET role_id = 1, admin_id = NULL WHERE mobile_no = 'YOUR_ADMIN_MOBILE';
+```
+
+Admin UI: `/admin/login` → dashboard at `/admin`. APIs: `GET/POST /api/admin/users` (Bearer token with `role: admin`).
+
 ## After migration
 
 1. Restart backend: `npm run dev`

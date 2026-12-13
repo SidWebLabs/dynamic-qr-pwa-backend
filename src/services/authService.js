@@ -2,8 +2,8 @@ const jwt = require("jsonwebtoken");
 
 const UserMaster = require("../models/UserMaster");
 const logger = require("nirmitee-logger");
-const { created_by } = require("../utils/commonFields");
 const { ROLES } = require("../utils/rolesMaster");
+const { USER_ROLES } = require("../lib/constant");
 
 exports.registerUser = async (
     payload,
@@ -31,8 +31,10 @@ exports.registerUser = async (
             name,
             mobile_no,
             pin,
+            role_id: ROLES.USER.id,
+            admin_id: null,
             is_active: true,
-            created_by: ROLES?.ADMIN?.id,
+            created_by: null,
         },
         {
             transaction,
@@ -64,10 +66,16 @@ exports.loginUser = async (payload) => {
         throw new Error("Invalid PIN");
     }
 
+    const roleId = Number(user.role_id ?? ROLES.USER.id);
+    const role =
+        roleId === ROLES.ADMIN.id ? USER_ROLES.ADMIN : USER_ROLES.USER;
+
     const token = jwt.sign(
         {
             user_id: user?.id,
-            mobile_no: user?.mobile_no
+            mobile_no: user?.mobile_no,
+            role,
+            role_id: roleId,
         },
         process.env.JWT_SECRET,
         {
@@ -75,8 +83,13 @@ exports.loginUser = async (payload) => {
         }
     );
 
+    const safeUser = user.toJSON();
+    delete safeUser.pin;
+    safeUser.role = role;
+    safeUser.role_id = roleId;
+
     return {
-        user,
+        user: safeUser,
         token,
     };
 };
