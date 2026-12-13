@@ -4,13 +4,14 @@ const RoleMaster = require("../models/RoleMaster");
 const logger = require("nirmitee-logger");
 const { ROLES } = require("../utils/rolesMaster");
 
-exports.listUsersForAdmin = async (adminUserId) => {
+const userRoleWhere = {
+    role_id: ROLES.USER.id,
+    is_active: true,
+};
+
+exports.listUsersForAdmin = async () => {
     const users = await UserMaster.findAll({
-        where: {
-            admin_id: adminUserId,
-            role_id: ROLES.USER.id,
-            is_active: true,
-        },
+        where: userRoleWhere,
         attributes: {
             exclude: ["pin"],
         },
@@ -48,7 +49,6 @@ exports.createUserForAdmin = async (adminUserId, payload, options) => {
             pin: parseInt(pin, 10),
             max_account_limit: max_account_limit ?? 3,
             role_id: ROLES.USER.id,
-            admin_id: adminUserId,
             is_active: true,
             created_by: adminUserId,
         },
@@ -66,13 +66,9 @@ exports.createUserForAdmin = async (adminUserId, payload, options) => {
     return safe;
 };
 
-exports.getAdminStats = async (adminUserId) => {
+exports.getAdminStats = async () => {
     const total = await UserMaster.count({
-        where: {
-            admin_id: adminUserId,
-            role_id: ROLES.USER.id,
-            is_active: true,
-        },
+        where: userRoleWhere,
     });
 
     const weekAgo = new Date();
@@ -80,9 +76,7 @@ exports.getAdminStats = async (adminUserId) => {
 
     const addedThisWeek = await UserMaster.count({
         where: {
-            admin_id: adminUserId,
-            role_id: ROLES.USER.id,
-            is_active: true,
+            ...userRoleWhere,
             created_on: { [Op.gte]: weekAgo },
         },
     });

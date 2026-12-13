@@ -4,10 +4,9 @@ const logger = require("nirmitee-logger");
 
 exports.getDashboard = async (req, res) => {
     try {
-        const admin_id = req.user.user_id;
         const [users, stats] = await Promise.all([
-            adminService.listUsersForAdmin(admin_id),
-            adminService.getAdminStats(admin_id),
+            adminService.listUsersForAdmin(),
+            adminService.getAdminStats(),
         ]);
 
         return res.status(200).json({
@@ -26,7 +25,7 @@ exports.getDashboard = async (req, res) => {
 
 exports.listUsers = async (req, res) => {
     try {
-        const users = await adminService.listUsersForAdmin(req.user.user_id);
+        const users = await adminService.listUsersForAdmin();
         return res.status(200).json({
             success: true,
             message: "Users fetched",

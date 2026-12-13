@@ -41,16 +41,6 @@ const UserMaster = sequelize.define(
             },
         },
 
-        /** Set when admin creates this user; NULL for admins */
-        admin_id: {
-            type: DataTypes.BIGINT,
-            allowNull: true,
-            references: {
-                model: "user_master",
-                key: "id",
-            },
-        },
-
         ...commonFields,
     },
     {
@@ -62,7 +52,5 @@ const UserMaster = sequelize.define(
 const RoleMaster = require("./RoleMaster");
 
 UserMaster.belongsTo(RoleMaster, { foreignKey: "role_id", as: "role" });
-UserMaster.belongsTo(UserMaster, { foreignKey: "admin_id", as: "admin" });
-UserMaster.hasMany(UserMaster, { foreignKey: "admin_id", as: "managed_users" });
 
 module.exports = UserMaster;

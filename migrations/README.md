@@ -49,8 +49,19 @@ Adds to `user_master`:
 
 | Column | Purpose |
 |--------|---------|
-| `role_id` | FK → `role_master` (`1` = ADMIN, `2` = USER) |
-| `admin_id` | FK → `user_master.id` — set when an admin creates the user |
+| `role_id` | FK → `role_master` — **`1` = admin**, **`2` = all other users** |
+
+Admin dashboard lists every active user with `role_id = 2`. No `admin_id` column.
+
+**Recommended (no `psql` needed)** — from `dynamic-qr-pwa-backend`:
+
+```powershell
+node scripts/run-migration-002.js
+```
+
+Or paste `migrations/002_add_user_role_and_admin_link.sql` into **Neon → SQL Editor** and run the **whole** script.
+
+If the old script failed, common causes were: `role_master` table missing, `ON CONFLICT` with odd existing data, or running only part of a `BEGIN…COMMIT` block. The updated `002` file is idempotent and fixes those.
 
 ```powershell
 psql "YOUR_DATABASE_URL_HERE" -f migrations/002_add_user_role_and_admin_link.sql
@@ -59,8 +70,10 @@ psql "YOUR_DATABASE_URL_HERE" -f migrations/002_add_user_role_and_admin_link.sql
 Promote your first admin (change mobile):
 
 ```sql
-UPDATE user_master SET role_id = 1, admin_id = NULL WHERE mobile_no = 'YOUR_ADMIN_MOBILE';
+UPDATE user_master SET role_id = 1 WHERE mobile_no = 'YOUR_ADMIN_MOBILE';
 ```
+
+If your DB still has an unused `admin_id` column from an older migration, run `migrations/003_drop_admin_id.sql` in Neon SQL Editor.
 
 Admin UI: `/admin/login` → dashboard at `/admin`. APIs: `GET/POST /api/admin/users` (Bearer token with `role: admin`).
 

@@ -32,7 +32,6 @@ exports.registerUser = async (
             mobile_no,
             pin,
             role_id: ROLES.USER.id,
-            admin_id: null,
             is_active: true,
             created_by: null,
         },
