@@ -9,8 +9,13 @@ const userRoleWhere = {
     is_active: true,
 };
 
-exports.listUsersForAdmin = async () => {
-    const users = await UserMaster.findAll({
+const USER_PAGE_SIZE = 20;
+
+exports.listUsersForAdmin = async (options = {}) => {
+    const page = Math.max(1, parseInt(options.page, 10) || 1);
+    const offset = (page - 1) * USER_PAGE_SIZE;
+
+    const { rows: users, count: total } = await UserMaster.findAndCountAll({
         where: userRoleWhere,
         attributes: {
             exclude: ["pin"],
@@ -24,9 +29,19 @@ exports.listUsersForAdmin = async () => {
             },
         ],
         order: [["created_on", "DESC"]],
+        limit: USER_PAGE_SIZE,
+        offset,
     });
 
-    return users;
+    return {
+        items: users,
+        pagination: {
+            page,
+            pageSize: USER_PAGE_SIZE,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / USER_PAGE_SIZE)),
+        },
+    };
 };
 
 exports.createUserForAdmin = async (adminUserId, payload, options) => {
@@ -60,6 +75,50 @@ exports.createUserForAdmin = async (adminUserId, payload, options) => {
         adminUserId,
         mobile_no,
     });
+
+    const safe = user.toJSON();
+    delete safe.pin;
+    return safe;
+};
+
+exports.updateUserForAdmin = async (userId, payload, options) => {
+    const { transaction } = options;
+    const { name, mobile_no, pin, max_account_limit, is_active } = payload;
+
+    const user = await UserMaster.findOne({
+        where: {
+            id: userId,
+            role_id: ROLES.USER.id,
+        },
+        transaction,
+    });
+
+    if (!user) {
+        throw new Error("User not found");
+    }
+
+    if (mobile_no && mobile_no !== user.mobile_no) {
+        const dup = await UserMaster.findOne({
+            where: {
+                mobile_no,
+                is_active: true,
+                id: { [Op.ne]: userId },
+            },
+            transaction,
+        });
+        if (dup) {
+            throw new Error("Mobile number already in use");
+        }
+        user.mobile_no = mobile_no.trim();
+    }
+
+    if (name !== undefined) user.name = name.trim();
+    if (max_account_limit !== undefined) user.max_account_limit = max_account_limit;
+    if (is_active !== undefined) user.is_active = is_active;
+    if (pin !== undefined && pin !== "") user.pin = parseInt(pin, 10);
+
+    user.modified_on = new Date();
+    await user.save({ transaction });
 
     const safe = user.toJSON();
     delete safe.pin;

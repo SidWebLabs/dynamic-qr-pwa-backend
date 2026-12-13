@@ -73,7 +73,19 @@ Promote your first admin (change mobile):
 UPDATE user_master SET role_id = 1 WHERE mobile_no = 'YOUR_ADMIN_MOBILE';
 ```
 
-If your DB still has an unused `admin_id` column from an older migration, run `migrations/003_drop_admin_id.sql` in Neon SQL Editor.
+If Neon still shows **`admin_id`** (from an older `002`), remove it:
+
+```powershell
+node scripts/run-migration-003.js
+```
+
+Or in **Neon SQL Editor**, run:
+
+```sql
+ALTER TABLE user_master DROP CONSTRAINT IF EXISTS user_master_admin_id_fkey;
+DROP INDEX IF EXISTS idx_user_master_admin_id;
+ALTER TABLE user_master DROP COLUMN IF EXISTS admin_id;
+```
 
 Admin UI: `/admin/login` → dashboard at `/admin`. APIs: `GET/POST /api/admin/users` (Bearer token with `role: admin`).
 

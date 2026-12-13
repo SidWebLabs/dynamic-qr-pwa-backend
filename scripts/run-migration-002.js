@@ -51,6 +51,14 @@ async function main() {
        WHERE table_name = 'user_master' AND column_name = 'role_id'`
     );
     console.log("user_master.role_id:", cols.rows.length ? "present" : "missing");
+
+    const adminCol = await c.query(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'user_master' AND column_name = 'admin_id'`
+    );
+    if (adminCol.rows.length) {
+      console.log("user_master.admin_id: still present → run: node scripts/run-migration-003.js");
+    }
   }
 
   await c.end();

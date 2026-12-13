@@ -10,11 +10,18 @@ const { USER_ROLES } = require("../lib/constant");
 router.use(authMiddleware(USER_ROLES.ADMIN));
 
 router.get("/dashboard", adminController.getDashboard);
+router.get("/analytics", adminController.getAnalytics);
+router.get("/payments", adminController.listPayments);
 router.get("/users", adminController.listUsers);
 router.post(
     "/users",
     validate(joiValidation.adminCreateUser),
     adminController.createUser
+);
+router.patch(
+    "/users/:id",
+    validate(joiValidation.adminUpdateUser),
+    adminController.updateUser
 );
 
 module.exports = router;
